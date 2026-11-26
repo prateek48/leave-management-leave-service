@@ -1,0 +1,26 @@
+enum LeaveStatus {
+    APPLIED
+    FAILED
+}
+
+type Leave {
+    id: ID!
+    days: Int!
+    userId: ID!
+    status: LeaveStatus!
+    createdAt: String!
+}
+
+type User @key(fields: "id") {
+    id: ID!
+    leaves: [Leave!]!
+    remainingLeaves: Int!
+}
+
+type Query {
+    myLeaves: [Leave!]!
+}
+
+type Mutation {
+    applyLeave(days: Int!): Leave!
+}
