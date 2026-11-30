@@ -64,3 +64,7 @@ kotlin {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// One predictable file name for the Dockerfile to copy
+tasks.bootJar { archiveFileName.set("app.jar") }
+tasks.jar { enabled = false }
