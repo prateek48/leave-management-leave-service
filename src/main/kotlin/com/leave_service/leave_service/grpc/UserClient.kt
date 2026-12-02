@@ -15,8 +15,12 @@ import java.util.concurrent.TimeUnit
 class UserClient(
     channelFactory: GrpcChannelFactory,
     @Value("\${user-service.grpc.timeout-ms:2000}") private val timeoutMs: Long,
+    // Set only on Google Cloud Run: the user-service address that Google ID tokens must be issued for
+    @Value("\${user-service.grpc.id-token-audience:}") idTokenAudience: String,
 ) {
-    private val stub = UserServiceGrpc.newBlockingStub(channelFactory.createChannel("user-service"))
+    private val stub = UserServiceGrpc.newBlockingStub(channelFactory.createChannel("user-service")).let { stub ->
+        if (idTokenAudience.isBlank()) stub else stub.withCallCredentials(GoogleIdTokenCredentials(idTokenAudience))
+    }
 
     fun getUser(id: String): GetUserResponse? =
         try {
